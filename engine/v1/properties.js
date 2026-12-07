@@ -36,9 +36,11 @@ export const PropertiesMixin = s => class PropMixin extends s {
         // copy props from static properties with destruction to avoid future change default value in prototype
         pi.forEach(i => Object.entries(i).forEach(([k, v]) => this._dp[k] = { ...v }));
         Object.keys(this._dp).forEach((p) => {
-            // возможно значение уже назначено снаружи или задано в атрибуте, запоминаем и используем его вместо дефолтного
-            const attrVal = (config?.root ?? this).getAttribute?.(toDashed(p));
-            // убираем атрибуты для свойств, если они не отображаются в атрибуты
+            // Value may already be set externally or via attribute — use it instead of default
+            // Directives lack getAttribute → undefined breaks subsequent code and
+            // boolean property init in directives, hence '?? null'
+            const attrVal = (config?.root ?? this).getAttribute?.(toDashed(p)) ?? null;
+            // Remove attributes for properties that do not reflect to attributes
             if (attrVal !== null && !this._dp[p].reflectToAttribute) this.removeAttribute?.(toDashed(p));
             let val = Object.prototype.hasOwnProperty.call(this, p) ? this[p] : undefined;
             if (val === undefined && attrVal !== null) {
