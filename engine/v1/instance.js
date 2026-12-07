@@ -55,10 +55,12 @@ export class TemplateInstance {
     }
 
     _notifyDetachedRefs() {
+        // Same as stamp: only this template's ids, and only if $[id] holds our node.
         for (const host of this.ctx ?? []) {
             if (!host?._$) continue;
-            for (const id of Object.keys(host._$)) {
-                if (!host._$[id]) continue;
+            for (const [id, path] of this.tpl.idPaths) {
+                const node = findByNPath({ childNodes: this._nodes }, path);
+                if (host._$[id] !== node) continue;
                 host._$[id] = null;
                 host.notifyChange({ action: 'upd', path: ['$', id], value: null });
             }
